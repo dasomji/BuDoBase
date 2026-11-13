@@ -11,7 +11,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from budo_app.models import Kinder, Profil, TurnusMembership
 from budo_app.react_views import ReactPageTemplateMixin, render_react_page
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 from django.views.generic.edit import UpdateView
 from django.urls import reverse_lazy
 from .forms import (
@@ -52,6 +52,7 @@ def sign_in(request):
         return render_react_page(request, {'form': form})
 
 
+@require_POST
 def sign_out(request):
     logout(request)
     messages.success(request, f'You have been logged out.')

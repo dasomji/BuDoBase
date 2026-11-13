@@ -278,6 +278,39 @@ class PlacesContractTests(TestCase):
         )
         self.assertEqual(detail_response.status_code, 404)
 
+    def _assert_place_writes_denied(self):
+        with patch(
+            "budo_app.auslagerorte_views.update_auslagerorte_coordinates",
+            side_effect=lambda place: place,
+        ):
+            for adapter in (False, True):
+                for target, data in (
+                    (reverse("auslagerorte-create"), {"name": "Unapproved place"}),
+                    (reverse("auslagerorte-update", args=(self.place.pk,)), {"name": "Overwritten place"}),
+                    (reverse("auslagerorte-detail", args=(self.place.pk,)), {"notiz": "Unapproved note"}),
+                    (reverse("auslagerorte-image-upload", args=(self.place.pk,)), {"images": image_upload("unapproved.png")}),
+                ):
+                    with self.subTest(adapter=adapter, target=target):
+                        response = self.client.post(
+                            reverse("form-submit-api") if adapter else target,
+                            {"_target": target, **data} if adapter else data,
+                        )
+                        self.assertEqual(response.status_code, 404)
+        self.place.refresh_from_db()
+        self.assertEqual(self.place.name, "Ada Hütte")
+        self.assertEqual(Auslagerorte.objects.count(), 1)
+        self.assertFalse(AuslagerorteNotizen.objects.exists())
+        self.assertFalse(AuslagerorteImage.objects.exists())
+
+    def test_awaiting_membership_accounts_cannot_write_places(self):
+        awaiting = User.objects.create_user(username="user@test.com")
+        self.client.force_login(awaiting)
+        self._assert_place_writes_denied()
+
+    def test_revoked_membership_accounts_cannot_write_places(self):
+        self.user.turnus_memberships.all().delete()
+        self._assert_place_writes_denied()
+
     def test_note_write_requires_csrf_and_is_current_in_the_detail_contract(self):
         csrf_client = Client(enforce_csrf_checks=True)
         csrf_client.force_login(self.user)

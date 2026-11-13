@@ -373,6 +373,11 @@ class AuslagerorteImageUploadTest(TestCase):
             username="image-uploader",
             password="testpass123",
         )
+        turnus = Turnus.objects.create(
+            turnus_nr=1,
+            turnus_beginn=date(2026, 7, 1),
+        )
+        approve_and_select_turnus(self.user, turnus)
         self.client.login(username="image-uploader", password="testpass123")
         self.location = Auslagerorte.objects.create(name="Test location")
         self.url = reverse(
@@ -781,6 +786,32 @@ class DownloadUpdatedExcelTest(TestCase):
         with patch("django.http.response.signals.request_finished.send"):
             response.close()
         self.assertTrue(snapshot.closed)
+
+    def test_export_preserves_untrusted_text_without_formula_cells(self):
+        from openpyxl import load_workbook
+
+        kid = make_kid(self.turnus, first_name="=1+1", last_name="+literal")
+        kid.notiz_abreise = '=HYPERLINK("https://example.test/", "link")'
+        kid.checkout_notiz = "=1+2"
+        kid.save()
+        response = self.client.get(reverse("download_updated_excel"))
+        self.assertEqual(response.status_code, 200)
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        sheet = workbook.active
+        row = dict(zip((cell.value for cell in sheet[1]), sheet[2]))
+        for column, expected in {
+            "Vorname": kid.kid_vorname,
+            "Nachname": kid.kid_nachname,
+            "Abreisenotiz": kid.notiz_abreise,
+            "Check-Out-Notiz": kid.checkout_notiz,
+        }.items():
+            with self.subTest(column=column):
+                self.assertEqual(row[column].value, expected)
+                self.assertEqual(row[column].data_type, "s")
+        self.assertEqual(row["Alter"].value, kid.get_alter())
+        self.assertEqual(row["Alter"].data_type, "n")
+        self.assertFalse(any(cell.data_type == "f" for cells in sheet for cell in cells))
+        workbook.close()
 
     def test_export_does_not_mark_an_on_time_arrival_as_late(self):
         self.turnus.turnus_beginn = date(2024, 7, 6)  # Saturday

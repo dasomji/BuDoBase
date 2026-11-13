@@ -101,3 +101,26 @@ class PublicRegistrationTests(TestCase):
                 username="database-email-duplicate",
                 email="DATABASE@EXAMPLE.COM",
             )
+
+
+class LogoutCsrfTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="user@test.com")
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.force_login(self.user)
+
+    def test_safe_requests_cannot_log_out_the_user(self):
+        for method in (self.client.get, self.client.head):
+            with self.subTest(method=method.__name__):
+                self.client.force_login(self.user)
+                response = method(reverse("logout"))
+                self.assertEqual(response.status_code, 405)
+                self.assertEqual(self.client.session["_auth_user_id"], str(self.user.pk))
+
+    def test_logout_requires_csrf_and_accepts_a_valid_post(self):
+        self.assertEqual(self.client.post(reverse("logout")).status_code, 403)
+        self.assertIn("_auth_user_id", self.client.session)
+        token = self.client.get(reverse("bootstrap-api")).json()["csrf_token"]
+        response = self.client.post(reverse("logout"), HTTP_X_CSRFTOKEN=token)
+        self.assertRedirects(response, reverse("login"), fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
