@@ -106,7 +106,7 @@ def update_excel_file(file_path, turnus):
     df = pd.DataFrame(data_list, columns=columns)
 
     # Save the DataFrame to a new Excel file
-    df.to_excel(file_path, index=False)
+    df.to_excel(file_path, index=False, engine="openpyxl")
 
     # Auto-fit column widths
     workbook = load_workbook(file_path)
@@ -116,6 +116,10 @@ def update_excel_file(file_path, turnus):
         max_length = 0
         column_letter = column[0].column_letter  # Get the column name
         for cell in column:
+            # Exported names and notes are data, even when they start with '='.
+            # Preserve their exact text without letting spreadsheet apps execute it.
+            if cell.data_type == "f":
+                cell.data_type = "s"
             try:
                 if len(str(cell.value)) > max_length:
                     max_length = len(cell.value)

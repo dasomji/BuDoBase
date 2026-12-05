@@ -264,7 +264,7 @@ class PageReadMembershipScopeTests(TransactionTestCase):
         self.user.profil.selected_turnus = unapproved_turnus
         self.user.profil.save()
 
-        for url, expected_status in zip(self.update_urls(), (200, 404)):
+        for url in self.update_urls():
             with self.subTest(url=url):
                 response = self.client.put(
                     url,
@@ -272,10 +272,7 @@ class PageReadMembershipScopeTests(TransactionTestCase):
                     content_type="application/x-www-form-urlencoded",
                 )
 
-                self.assertEqual(response.status_code, expected_status)
-                if expected_status == 200:
-                    self.assertTrue(response.is_rendered)
-                    self.assertEqual(list(response.context_data["kids"]), [])
+                self.assertEqual(response.status_code, 404)
                 self.assertNotIn(b"Private", response.content)
 
     def test_update_puts_hide_data_after_membership_revocation(self):
@@ -287,7 +284,7 @@ class PageReadMembershipScopeTests(TransactionTestCase):
         )
         self.membership.delete()
 
-        for url, expected_status in zip(self.update_urls(), (200, 404)):
+        for url in self.update_urls():
             with self.subTest(url=url):
                 response = self.client.put(
                     url,
@@ -295,10 +292,7 @@ class PageReadMembershipScopeTests(TransactionTestCase):
                     content_type="application/x-www-form-urlencoded",
                 )
 
-                self.assertEqual(response.status_code, expected_status)
-                if expected_status == 200:
-                    self.assertTrue(response.is_rendered)
-                    self.assertEqual(list(response.context_data["kids"]), [])
+                self.assertEqual(response.status_code, 404)
                 self.assertNotIn(b"Private", response.content)
 
     def test_update_pages_keep_patch_and_delete_disallowed(self):

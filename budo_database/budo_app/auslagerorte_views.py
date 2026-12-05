@@ -6,15 +6,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
+from django.http import Http404
 from django.urls import reverse_lazy
-from django.utils.decorators import method_decorator
 from django.views.generic import DetailView
 from django.views.generic.edit import CreateView, FormView, UpdateView
 
 from . import models
 from .forms import AuslagerForm, AuslagerNotizForm, AuslagerorteImageForm
 from .location_services import BUDO_PLACE_NAME, update_auslagerorte_coordinates
-from .memberships import membership_scoped_read
+from .memberships import authorized_turnus_scope, membership_scoped_read
 from .models import (
     Auslagerorte,
     AuslagerorteImage,
@@ -27,10 +27,23 @@ logger = logging.getLogger(__name__)
 _ADDRESS_FIELDS = ("strasse", "ort", "bundesland", "postleitzahl", "land")
 
 
-@method_decorator(membership_scoped_read, name="dispatch")
+class ApprovedPlaceMembershipMixin(LoginRequiredMixin):
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        with authorized_turnus_scope(request.user) as turnus:
+            if turnus is None:
+                raise Http404
+            request.active_turnus = turnus
+            response = super().dispatch(request, *args, **kwargs)
+            if hasattr(response, "render") and not response.is_rendered:
+                response.render()
+            return response
+
+
 class AuslagerorteUpdate(
     ReactPageTemplateMixin,
-    LoginRequiredMixin,
+    ApprovedPlaceMembershipMixin,
     UpdateView,
 ):
     model = Auslagerorte
@@ -64,10 +77,9 @@ class AuslagerorteUpdate(
         return reverse_lazy('auslagerorte-detail', kwargs={'pk': self.object.pk})
 
 
-@method_decorator(membership_scoped_read, name="dispatch")
 class AuslagerorteDetail(
     ReactPageTemplateMixin,
-    LoginRequiredMixin,
+    ApprovedPlaceMembershipMixin,
     DetailView,
 ):
     model = Auslagerorte
@@ -166,7 +178,7 @@ class AuslagerorteDetail(
 
 class AuslagerorteCreate(
     ReactPageTemplateMixin,
-    LoginRequiredMixin,
+    ApprovedPlaceMembershipMixin,
     CreateView,
 ):
     model = Auslagerorte
@@ -196,7 +208,7 @@ class AuslagerorteCreate(
 
 class AuslagerorteImageUpload(
     ReactPageTemplateMixin,
-    LoginRequiredMixin,
+    ApprovedPlaceMembershipMixin,
     FormView,
 ):
     form_class = AuslagerorteImageForm
