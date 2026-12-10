@@ -1,5 +1,6 @@
 # Backend rewrite deferred until after the 2026 summer camps
 
+Historical decision, originally `0001-backend-rewrite-deferred.md`. Original rationale is retained; dated stack assessments are not current compatibility claims. Implementation references below identify the maintained source of truth.
 - **Status:** Accepted
 - **Date:** 2026-07-17
 - **Review:** After the 2026 summer-camp season
@@ -85,7 +86,7 @@ WebSockets are transport, not conflict resolution. PostgreSQL remains the source
 
 Excel support should not block the rewrite.
 
-The current import is concentrated in `budo_app/excelProcessor.py`; the export in `budo_app/updateExcel.py` is considerably smaller. SheetJS and ExcelJS cover the required XLSX reading and writing capabilities, but formula results, date serials, styles, blank values, and malformed cells can differ from pandas/openpyxl.
+The current import is concentrated in `budo_database/budo_app/excelProcessor.py`; the export in `budo_database/budo_app/updateExcel.py` is considerably smaller. SheetJS and ExcelJS cover the required XLSX reading and writing capabilities, but formula results, date serials, styles, blank values, and malformed cells can differ from pandas/openpyxl.
 
 Before porting Excel processing:
 
@@ -144,23 +145,9 @@ When this decision is reviewed after the camps:
 - Agree on API versioning and mobile sync requirements before implementing mobile endpoints.
 - Establish performance and correctness baselines before moving the first slice.
 
-## Near-term Django performance direction
+## Maintained performance seams
 
-The most important near-term improvement is to stop returning one complete application data graph for every page.
-
-`GET /api/app-data/` currently serializes children, private health and contact fields, notes, money transactions, focus groups, team members, places, images, totals, and activity regardless of the current route. Every successful mutation then calls the same endpoint again. This increases database work, serialization time, JSON transfer, browser parsing, memory use, and exposure of sensitive fields.
-
-The Django improvement plan is:
-
-1. Measure query count, SQL time, response time, and response bytes for representative routes.
-2. Split common shell data from route-specific data.
-3. Return only fields required by each route.
-4. Refetch or patch only the affected route resource after a mutation.
-5. Remove query patterns that bypass prefetched relations.
-6. Paginate or cap unbounded activity lists.
-7. Add shared caching only after query and payload work is measured.
-
-This work is not throwaway. The resulting route contracts and application interfaces can become the specification for a later TypeScript backend.
+The historical full-graph diagnosis motivated route-specific contracts. For current behavior inspect `budo_database/budo_app/read_contracts/` and `budo_database/budo_app/read_contract_tests/`; do not treat the original July payload inventory as current state. The original deferral was time-bounded and does not authorize or renew a rewrite.
 
 ## References available at decision time
 

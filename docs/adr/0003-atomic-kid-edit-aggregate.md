@@ -1,10 +1,11 @@
 # Use one atomic aggregate command for complete kid edits
 
+Historical decision, originally `0003-atomic-kid-edit-aggregate.md`. Original rationale is retained; dated stack assessments are not current compatibility claims. Implementation references below identify the maintained source of truth.
 - **Status:** Accepted
 - **Date:** 2026-08-02
-- **Implementation:** `budo_app/kid_edit_commands.py`
-- **Contracts:** `budo_app/kid_edit_contracts/`
-- **Write seams:** `budo_app/kid_edit_writes.py`
+- **Implementation:** `budo_database/budo_app/kid_edit_commands.py`
+- **Contracts:** `budo_database/budo_app/kid_edit_contracts/`
+- **Write seams:** `budo_database/budo_app/kid_edit_writes.py`
 - **Original design:** [GitHub issue #156](https://github.com/dasomji/BuDoBase/issues/156)
 
 ## Context
@@ -109,8 +110,8 @@ back the complete edit.
 
 The durable executable specification lives in:
 
-- `budo_app/kid_edit_tests/test_aggregate_standalone_integration.py`
-- `budo_app/kid_edit_tests/test_producer_endpoint.py`
-- `budo_app/kid_edit_tests/test_producer_races.py`
-- `budo_app/kid_edit_tests/test_writer_races.py`
-- `budo_app/kid_edit_tests/test_uncovered_stale_saves.py`
+- `budo_database/budo_app/kid_edit_tests/test_aggregate_standalone_integration.py`
+- `budo_database/budo_app/kid_edit_tests/test_producer_endpoint.py`
+- `budo_database/budo_app/kid_edit_tests/test_producer_races.py`
+- `budo_database/budo_app/kid_edit_tests/test_writer_races.py`
+- `budo_database/budo_app/kid_edit_tests/test_uncovered_stale_saves.py`

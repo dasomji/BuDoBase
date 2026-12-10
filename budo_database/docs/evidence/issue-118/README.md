@@ -70,7 +70,7 @@ named by #118.
 
 ## Commands
 
-```bash
+```text
 BASE_URL=http://127.0.0.1:8018 node docs/evidence/issue-118/capture.cjs
 
 python3 -c "import fitz,glob; \

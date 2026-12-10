@@ -16,6 +16,7 @@ permissions:
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONDONTWRITEBYTECODE: "1"
+  BUDOBASE_PYTHON: python
 
 defaults:
   run:
@@ -36,6 +37,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -44,10 +47,18 @@ jobs:
           cache-dependency-path: |
             budo_database/requirements/base.txt
             budo_database/requirements/production.txt
+            budo_database/requirements/checks.txt
       - name: Install backend dependencies
-        run: python -m pip install -r requirements/production.txt
+        run: python -m pip install -r requirements/checks.txt
       - name: Run backend tests with deprecation warnings
-        run: python -Wd manage.py test
+        run: ../scripts/check full --part backend
+
+      - name: Upload failed check logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-check-logs
+          path: .logs/
 
   django-postgresql:
     name: Django PostgreSQL and Redis integration
@@ -79,9 +90,13 @@ jobs:
       DATABASE_URL: postgresql://budobase:budobase@127.0.0.1:5432/budobase_test
       DJANGO_ENVIRONMENT: development
       REDIS_URL: redis://127.0.0.1:6379/0
+      BUDOBASE_TEST_DATABASE_URL: postgresql://budobase:budobase@127.0.0.1:5432/budobase_test
+      BUDOBASE_TEST_REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -90,10 +105,18 @@ jobs:
           cache-dependency-path: |
             budo_database/requirements/base.txt
             budo_database/requirements/production.txt
+            budo_database/requirements/checks.txt
       - name: Install backend dependencies
-        run: python -m pip install -r requirements/production.txt
+        run: python -m pip install -r requirements/checks.txt
       - name: Run PostgreSQL and Redis integration tests
-        run: python manage.py test --keepdb --verbosity 2
+        run: ../scripts/check full --part postgres
+
+      - name: Upload failed check logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-check-logs
+          path: .logs/
 
   backend-integrity:
     name: Backend integrity
@@ -103,6 +126,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -111,14 +136,32 @@ jobs:
           cache-dependency-path: |
             budo_database/requirements/base.txt
             budo_database/requirements/production.txt
+            budo_database/requirements/checks.txt
       - name: Install backend dependencies
-        run: python -m pip install -r requirements/production.txt
+        run: python -m pip install -r requirements/checks.txt
       - name: Check dependency compatibility
-        run: python -m pip check
+        run: ../scripts/check full --part integrity
       - name: Run Django system checks
         run: python manage.py check
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --dry-run
+
+      - name: Set up Node.js for related documentation tests
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "22.22.2"
+          cache: npm
+          cache-dependency-path: budo_database/frontend/package-lock.json
+      - name: Install frontend verification dependencies
+        run: npm --prefix frontend ci
+      - name: Contract fast checks
+        run: ../scripts/check fast
+      - name: Upload failed check logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrity-check-logs
+          path: .logs/
 
   frontend:
     name: Frontend tests and build
@@ -126,6 +169,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -135,14 +180,24 @@ jobs:
       - name: Install frontend dependencies
         working-directory: budo_database/frontend
         run: npm ci
-      - name: Run frontend tests
-        working-directory: budo_database/frontend
-        run: npm test
+      - name: Set up Python for verification wrapper
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12.13"
+      - name: Run frontend tests and asset verification
+        run: BUDOBASE_PYTHON=python ../scripts/check full --part frontend
       - name: Build frontend
         working-directory: budo_database/frontend
         run: npm run build
       - name: Verify generated frontend assets are committed
         run: git diff --exit-code -- budo_app/static/frontend
+
+      - name: Upload failed check logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-check-logs
+          path: .logs/
 
   production-validation:
     name: Production settings and static assets
@@ -163,6 +218,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -171,29 +228,18 @@ jobs:
           cache-dependency-path: |
             budo_database/requirements/base.txt
             budo_database/requirements/production.txt
+            budo_database/requirements/checks.txt
       - name: Install production dependencies
-        run: python -m pip install -r requirements/production.txt
+        run: python -m pip install -r requirements/checks.txt
       - name: Run production deployment checks
-        run: python manage.py check --deploy
+        run: ../scripts/check full --part production
       - name: Collect production static assets
         run: python manage.py collectstatic --noinput --clear
       - name: Validate private S3 URL configuration
-        run: |
-          python - <<'PY'
-          import django
-
-          django.setup()
-
-          from django.core.files.storage import default_storage
-          from storages.backends.s3 import S3Storage
-
-          assert isinstance(default_storage, S3Storage)
-          assert default_storage.bucket_name == "ci-test-bucket"
-          assert default_storage.querystring_auth is True
-          assert default_storage.querystring_expire == 6 * 60 * 60
-          assert default_storage.file_overwrite is False
-
-          url = default_storage.url("auslagerorte_images/ci-example.jpeg")
-          assert "X-Amz-Expires=21600" in url
-          assert "X-Amz-Signature=" in url
-          PY
+        run: python ../scripts/check_private_s3.py
+      - name: Upload failed check logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-check-logs
+          path: .logs/

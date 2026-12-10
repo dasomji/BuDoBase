@@ -8,7 +8,7 @@ before audit data is exposed in production. Repository tests and development
 QA do not establish production security controls.
 
 The machine-readable record is
-`docs/operations/audit-security-readiness.json`. The committed record is
+`budo_database/docs/operations/audit-security-readiness.json`. The committed record is
 deliberately blocked until production owners verify every control and a named
 approver records a dated evidence reference.
 
@@ -104,7 +104,7 @@ effective view count and effective export count after applying the same active,
 staff, and permission intersection as the application. Output contains IDs and
 counts, not names or audit data.
 
-```bash
+```text
 python manage.py shell <<'PY'
 import json
 from django.contrib.auth import get_user_model
@@ -204,7 +204,7 @@ Export `AUDIT_DELETION_REGISTER`, `AUDIT_RESTORE_BACKUP_AT`, and
 `AUDIT_RESTORE_CONTROL_TURNUS_ID` to the approved exercise's actual register,
 UTC backup timestamp, and existing unrelated control ID. Then run:
 
-```bash
+```text
 python manage.py shell <<'PY'
 import json
 import os
@@ -299,3 +299,5 @@ failure and obtain a new acceptance before approval.
 
 The repository does not infer approval from passing tests, development data,
 provider defaults, or an absent answer.
+
+Enforcing seams: `budo_database/budo_app/audit_readiness.py#validate_manifest`, `budo_database/budo_app/management/commands/check_audit_security_readiness.py#Command`, `budo_database/budo_app/audit_policy.py#can_view_audit` and `budo_database/budo_app/audit_policy.py#can_export_audit`. All unverified production controls above remain operational requirements, not established platform facts. Run management examples from the application directory.

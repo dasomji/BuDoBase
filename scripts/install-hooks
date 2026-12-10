@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+EXISTING=$(git config --get core.hooksPath || true)
+case "$EXISTING" in ''|.githooks) ;; *) echo "Existing core.hooksPath requires manual chaining: $EXISTING" >&2; exit 1 ;; esac
+git config core.hooksPath .githooks
+printf '%s\n' 'pre-commit installed; existing .git/hooks/pre-commit is chained'

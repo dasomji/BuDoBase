@@ -56,14 +56,14 @@ The command applies two layers of protection:
 Use the normal environment and storage configuration for the intended database.
 Dry-run is the default and writes neither files nor rows:
 
-```bash
+```text
 python manage.py repair_auslagerorte_image_orientation
 python manage.py repair_auslagerorte_image_orientation --image-id 123 --image-id 456
 ```
 
 After establishing provenance, apply to verified rows:
 
-```bash
+```text
 python manage.py repair_auslagerorte_image_orientation --apply --assume-normalized --image-id 123
 ```
 
@@ -111,3 +111,5 @@ Django 6.1 compares field class paths, so its automatically generated bare
 The migration therefore wraps that `AlterField` in
 `SeparateDatabaseAndState(database_operations=[])`. `sqlmigrate` emits only a
 no-op comment and transaction boundaries; no schema or data SQL is executed.
+
+Enforcement and recovery reference: `budo_database/budo_app/management/commands/repair_auslagerorte_image_orientation.py#Command`, `budo_database/budo_app/migrations/0100_normalize_location_image_orientation.py`. Run management-command examples from the application directory; historical package/deployment dates establish provenance, not current live state.
