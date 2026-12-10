@@ -6,12 +6,14 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "budo_database"
 FRONTEND = APP / "frontend"
+TEST_DATA = tempfile.TemporaryDirectory(prefix="budobase-check-data-")
 
 
 def run(command, *, cwd=ROOT, env=None):
@@ -27,6 +29,7 @@ def test_environment():
         DJANGO_ENVIRONMENT="development",
         DJANGO_SETTINGS_MODULE="budo_database.settings.development",
         REDIS_URL="",
+        BUDOBASE_DATA_DIR=TEST_DATA.name,
         PYTHONDONTWRITEBYTECODE="1",
     )
     return env
