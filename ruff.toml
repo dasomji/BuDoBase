@@ -1,0 +1,5 @@
+target-version = "py312"
+# Incremental baseline: parse errors and invalid Python constructs on changed files.
+# Full application typing and unused-import cleanup are not migration claims.
+[lint]
+select = ["E9", "F63", "F7"]

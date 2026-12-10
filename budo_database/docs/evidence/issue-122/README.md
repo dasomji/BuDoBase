@@ -31,7 +31,7 @@ structure remains in charge.
 From the repository root, prepare ignored local QA dependencies and a
 disposable database copy, then start the server:
 
-```bash
+```text
 mkdir -p .artifacts/baseline
 cp /path/to/review/.artifacts/design-system-review.sqlite3 \
   .artifacts/issue-122-review.sqlite3
@@ -46,7 +46,7 @@ python3 manage.py runserver 127.0.0.1:8012 --noreload
 
 In another shell:
 
-```bash
+```text
 BASE_URL=http://127.0.0.1:8012 \
 node docs/evidence/issue-122/capture.cjs
 ```

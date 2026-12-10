@@ -1,6 +1,4 @@
-# BuDoBase Context
-
-## Glossary
+# Glossary
 
 ### Behavioral parity
 
@@ -36,7 +34,7 @@ The part of BuDoBase where authorised people manage users, team membership, role
 
 ### Invitation
 
-A time-limited email-based way for a person to join BuDoBase. An invitation is sent to an email address, can be accepted by the recipient, and expires after seven days if not accepted. After expiry, an authorised person must send a new invitation.
+A time-limited email-based way for a person to join BuDoBase. Limitation: this is vocabulary for a proposed invitation workflow; the implemented approval model is Turnus membership and join requests, not a seven-day invitation contract.
 
 ### Admin
 
@@ -72,3 +70,23 @@ _Avoid_: Active team, profile Turnus
 ### Turnus
 
 A camp session/period that scopes children, team membership, planning, operational records, and most camp-specific access. A person may have access to multiple Turnusse. BuDoBase access is modeled around users and Turnusse, not around multiple customer organisations.
+
+## Erste Hilfe and locations
+
+
+
+**EH-Eintrag**:
+Eine chronologische Dokumentation einer Erste-Hilfe-Maßnahme für genau ein Kind, bestehend aus einer verpflichtenden Beschreibung, erfassender Person, Erstellzeitpunkt und optionalen EH-Fotos.
+_Avoid_: Notiz, Unfallprotokoll
+
+**EH-Foto**:
+Ein einem EH-Eintrag zugeordnetes Foto, das die Erste-Hilfe-Dokumentation ergänzt.
+_Avoid_: Anhang, Notizfoto
+
+**Tag**:
+Eine globale, wiederverwendbare Bezeichnung für die Art oder Eignung eines Auslagerorts. Tags werden ohne führende oder nachfolgende Leerzeichen und unabhängig von Groß-/Kleinschreibung eindeutig geführt.
+_Avoid_: Kategorie, Schlagwort
+
+## Enforcing domain seams
+
+Membership and selection: `budo_database/budo_app/models.py#TurnusMembership`, `budo_database/budo_app/models.py#Profil`, and `budo_database/budo_app/memberships.py`. First-aid records and tags: `budo_database/budo_app/models.py#ErsteHilfeEintrag`, `budo_database/budo_app/models.py#AttachmentImage`, and `budo_database/budo_app/models.py#Tag`. Rewrite-specific terms above describe historical design intent, not implemented product guarantees.

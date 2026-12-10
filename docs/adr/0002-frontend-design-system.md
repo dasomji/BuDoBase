@@ -1,9 +1,10 @@
 # Adopt a shared Tailwind and React frontend design system
 
+Historical decision, originally `0002-frontend-design-system.md`. Original rationale is retained; dated stack assessments are not current compatibility claims. Implementation references below identify the maintained source of truth.
 - **Status:** Accepted
 - **Date:** 2026-07-26
 - **Specification:** [GitHub issue #88](https://github.com/dasomji/BuDoBase/issues/88)
-- **Developer guide:** [BuDoBase frontend design system](../design-system.md)
+- **Developer guide:** [BuDoBase frontend design system](../../budo_database/docs/design-system.md)
 
 ## Context
 
@@ -19,7 +20,7 @@ that could diverge from the React screen's business logic.
 
 This decision implements the frontend direction in spec #88 without changing
 the backend architecture or domain behavior. It is consistent with the
-[backend rewrite deferral](2026-07-17-backend-rewrite-deferred.md).
+[backend rewrite deferral](0001-backend-rewrite-deferred.md).
 
 ## Decision
 
@@ -29,7 +30,7 @@ Tailwind utilities are the default styling language for page code. Repeated
 interaction and visual patterns live in shared React components based on the
 installed shadcn/base-ui primitives.
 
-Semantic colors are defined once in `frontend/src/app.css` through Tailwind
+Semantic colors are defined once in `budo_database/frontend/src/app.css` through Tailwind
 theme tokens. Primary is `#ffdd9b` with `#e6c78b` hover; secondary is
 `#a9cfef` with `#8fb8d9` hover. Existing blue surfaces remain distinct.
 Success and destructive colors are semantic tokens. Legacy custom properties

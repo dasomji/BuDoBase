@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+# Preserve a hook installed before core.hooksPath was enabled.
+COMMON=$(git rev-parse --git-common-dir)
+LEGACY="$COMMON/hooks/pre-commit"
+if [ -x "$LEGACY" ] && [ "$(realpath "$LEGACY")" != "$(realpath "$0")" ]; then
+  "$LEGACY" "$@"
+fi
+exec "${BUDOBASE_PYTHON:-$ROOT/.venv/bin/python}" "$ROOT/scripts/pre_commit.py"

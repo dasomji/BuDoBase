@@ -26,13 +26,13 @@ DATABASE_URL=sqlite:////home/dev/Development/BuDoBase/budo_database/.artifacts/d
 
 The targeted design-system capture completed with HTTP 200 for dashboard, All
 Kids, kitchen, Happy Cleaning number list, and SWP-Einteilung. The following
-print evidence is in the maintained after set:
+historical print references name an after set that is not retained in the checkout; these references do not establish current acceptance:
 
-- [Dashboard React fallback](../design-system-refactor/after/dashboard--print.png)
-- [All Kids React fallback](../design-system-refactor/after/all-kids--print.png)
-- [Kitchen bespoke output](../design-system-refactor/after/kitchen--print.png)
-- [Happy Cleaning number list](../design-system-refactor/after/hc-nummernliste--print.png)
-- [SWP-Einteilung](../design-system-refactor/after/swp-einteilung-w1--print.png)
+- Dashboard React fallback — historical after/dashboard--print.png (not retained in the checkout)
+- All Kids React fallback — historical after/all-kids--print.png (not retained in the checkout)
+- Kitchen bespoke output — historical after/kitchen--print.png (not retained in the checkout)
+- Happy Cleaning number list — historical after/hc-nummernliste--print.png (not retained in the checkout)
+- SWP-Einteilung — historical after/swp-einteilung-w1--print.png (not retained in the checkout)
 
 The fallback pages contain the current React DOM, have no header/sidebar/action
 chrome, render closed cards expanded, and use black text on white paper.

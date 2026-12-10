@@ -1,10 +1,3 @@
-# Turnus team-management prototype verdict
+# Historical team-management prototype evidence
 
-Variant C (master–detail) was selected for the production direction.
-
-- Desktop: Turnusse are grouped by year in a left rail; the selected team's requests and members occupy the detail pane.
-- Mobile: The rail becomes a horizontally scrollable, year-grouped Turnus selector above a single-column detail view.
-- Per-member editing uses the existing accessible `PencilIcon` button pattern instead of written “Bearbeiten” links.
-- Approval requests keep the out-of-band identity-verification warning prominent on both desktop and mobile.
-
-The prototype remains throwaway code. Reimplement the selected behavior through the production route, read contract, shared components, and tests, then delete these prototype files.
+The accepted Variant C rationale now lives in the [membership decision](../../../docs/adr/0005-turnus-membership-and-team-management.md). The two adjacent screenshots remain on preservation hold; they are historical design evidence, not current acceptance results. New captures belong outside git with textual results and external evidence links.

@@ -6,7 +6,7 @@ Variant C composition at 1440 × 1050 and 390 × 844 before writing screenshots.
 
 Build the production bundle, then run the self-contained check:
 
-```bash
+```text
 cd budo_database/frontend
 npm run build
 cd ..
@@ -29,7 +29,7 @@ rail and header searches are absent and that the dialog filters people by email.
 - Full Django suite with isolated in-memory SQLite and a fresh media root: 794
   tests passed, 60 skipped.
 - Production `npm run build`: passed and rebuilt the committed static bundle.
-- `node docs/evidence/issue-197/capture.cjs`: passed for populated Admin and
+- `node budo_database/docs/evidence/issue-197/capture.cjs`: passed for populated Admin and
   Leitung states at both required viewports.
 - `git diff --check`: passed.
 

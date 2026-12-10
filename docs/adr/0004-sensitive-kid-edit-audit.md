@@ -1,11 +1,12 @@
 # Store complete kid-edit snapshots behind the hardened audit boundary
 
+Historical decision, originally `0004-sensitive-kid-edit-audit.md`. Original rationale is retained; dated stack assessments are not current compatibility claims. Implementation references below identify the maintained source of truth.
 - **Status:** Accepted
 - **Date:** 2026-08-02
-- **Schema validation:** `budo_app/kid_edit_audit.py`
-- **Snapshot construction:** `budo_app/kid_edit_audit_snapshot.py`
-- **Authorization policy:** `budo_app/audit_policy.py`
-- **Operations runbook:** [`docs/operations/audit-security-readiness.md`](../operations/audit-security-readiness.md)
+- **Schema validation:** `budo_database/budo_app/kid_edit_audit.py`
+- **Snapshot construction:** `budo_database/budo_app/kid_edit_audit_snapshot.py`
+- **Authorization policy:** `budo_database/budo_app/audit_policy.py`
+- **Operations runbook:** [`budo_database/docs/operations/audit-security-readiness.md`](../../budo_database/docs/operations/audit-security-readiness.md)
 - **Original design:** [GitHub issue #158](https://github.com/dasomji/BuDoBase/issues/158)
 
 ## Context
@@ -51,7 +52,7 @@ meaning.
 
 ### Access policy
 
-The accepted policy is the one centralized in `budo_app/audit_policy.py`:
+The accepted policy is the one centralized in `budo_database/budo_app/audit_policy.py`:
 
 - viewing requires an authenticated, active Django staff user with
   `budo_app.view_auditevent`;
@@ -122,10 +123,10 @@ backup, or restore controls were technically verified when they were not.
 
 The durable executable specification lives in:
 
-- `budo_app/audit_tests/test_kid_edit_audit_schema.py`
-- `budo_app/audit_tests/test_kid_edit_audit_snapshot.py`
-- `budo_app/audit_tests/test_audit_policy.py`
-- `budo_app/audit_tests/test_audit_list_contract.py`
-- `budo_app/audit_tests/test_audit_detail_contract.py`
-- `budo_app/audit_tests/test_audit_export_v2_contract.py`
-- `budo_app/audit_tests/test_audit_security_readiness_document.py`
+- `budo_database/budo_app/audit_tests/test_kid_edit_audit_schema.py`
+- `budo_database/budo_app/audit_tests/test_kid_edit_audit_snapshot.py`
+- `budo_database/budo_app/audit_tests/test_audit_policy.py`
+- `budo_database/budo_app/audit_tests/test_audit_list_contract.py`
+- `budo_database/budo_app/audit_tests/test_audit_detail_contract.py`
+- `budo_database/budo_app/audit_tests/test_audit_export_v2_contract.py`
+- `budo_database/budo_app/audit_tests/test_audit_security_readiness_document.py`

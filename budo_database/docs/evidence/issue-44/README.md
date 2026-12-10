@@ -38,7 +38,7 @@ Under emulated print media, computed styles showed:
 
 PostgreSQL race and Redis cross-process tests could not run locally because
 the services/binaries were unavailable and Docker daemon access was denied.
-`.github/workflows/django-postgresql.yml` provisions PostgreSQL 16 and Redis 7,
+`.github/workflows/ci.yml` (the current PostgreSQL job) provisions PostgreSQL 16 and Redis 7,
 sets `DATABASE_URL` and `REDIS_URL`, and runs the full Django suite. Railway
 starts `daphne ... budo_database.asgi:application`; production settings require
 and validate `REDIS_URL` without logging credentials.

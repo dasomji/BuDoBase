@@ -26,7 +26,7 @@ write domain data.
   390 px. Every route has a 390 px document width and no document-level
   horizontal overflow.
 - The complete holistic review manifest at
-  [`../design-system-refactor/after/report.json`](../design-system-refactor/after/report.json)
+  historical design-system-refactor after/report.json (not retained in the checkout)
   was regenerated and contains all 56 records.
 - The dedicated Küche output is preserved in
   [`kitchen--print.pdf`](kitchen--print.pdf) and

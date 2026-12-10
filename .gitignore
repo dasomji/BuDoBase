@@ -147,3 +147,10 @@ test_files/
 
 # Agent worktrees #
 .worktrees/
+
+# Contract verification output and locally captured evidence
+.logs/
+.kitchen/
+.evidence/
+.env.*
+!.env.example
